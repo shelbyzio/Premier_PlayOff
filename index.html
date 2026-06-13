@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premier League</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #0c0014; overflow-x: hidden; }
+        #floating-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            cursor: move;
+            touch-action: none;
+            user-select: none;
+        }
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 10s linear infinite; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <header class="bg-[#37003c] border-b-4 border-[#00ff87] sticky top-0 z-40 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-3 py-3 flex items-center gap-2">
+            <div class="bg-white p-1 rounded-lg h-9 w-9 overflow-hidden flex items-center justify-center">
+                <img src="https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg" alt="PL" class="h-full w-full object-contain">
+            </div>
+            <div>
+                <h1 class="text-sm font-black text-white">Premier <span class="text-[#00ff87]">League</span></h1>
+                <p class="text-[8px] text-slate-300 font-bold uppercase">Play-Off Stage</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 py-8 flex-1 w-full">
+        <div class="grid grid-cols-2 gap-3 mb-8">
+            <div class="bg-[#1f0022]/80 border border-purple-950/60 p-4 rounded-xl flex items-center gap-3">
+                <i class="fa-solid fa-trophy text-[#00ff87] text-xl"></i>
+                <div><span class="text-[8px] text-slate-400 block uppercase">Tournament</span><span class="text-sm font-bold">Play-Offs</span></div>
+            </div>
+            <div class="bg-[#1f0022]/80 border border-purple-950/60 p-4 rounded-xl flex items-center gap-3">
+                <i class="fa-solid fa-fire text-[#00ff87] text-xl"></i>
+                <div><span class="text-[8px] text-slate-400 block uppercase">Matches</span><span class="text-sm font-bold">2</span></div>
+            </div>
+        </div>
+
+        <div id="fixtures-grid" class="grid grid-cols-1 gap-4"></div>
+    </main>
+
+    <!-- Floating Standings Button -->
+    <a id="floating-btn" href="https://shelbyzio.github.io/supercupEPL/" target="_blank" class="flex items-center justify-center w-14 h-14 rounded-full bg-[#1a001d] border-2 border-[#00ff87] shadow-[0_0_20px_rgba(0,255,135,0.4)] transition-transform hover:scale-110">
+        <img src="https://i.pinimg.com/1200x/18/69/da/1869dad149dbe081cba8e42d57a0c043.jpg" alt="Standings" class="w-9 h-9 object-contain animate-spin-slow">
+    </a>
+
+    <script>
+        const TEAMS_LIST = [
+            { id: "MU", name: "Man United", logo: "https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg", telegram: "https://t.me/Hemaljr10" },
+            { id: "TOT", name: "Tottenham", logo: "https://upload.wikimedia.org/wikipedia/en/b/b4/Tottenham_Hotspur.svg", telegram: "https://t.me/khantt453" },
+            { id: "LIV", name: "Liverpool", logo: "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg", telegram: "https://t.me/Badrul11" },
+            { id: "CHE", name: "Chelsea", logo: "https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg", telegram: "https://t.me/aungnayzan" }
+        ];
+
+        const PLAYOFF_MATCHES = [{ home: "LIV", away: "CHE" }, { home: "TOT", away: "MU" }];
+
+        // Draggable Logic
+        const btn = document.getElementById('floating-btn');
+        let isDragging = false;
+
+        function moveAt(pageX, pageY) {
+            btn.style.left = pageX - btn.offsetWidth / 2 + 'px';
+            btn.style.top = pageY - btn.offsetHeight / 2 + 'px';
+            btn.style.right = 'auto';
+            btn.style.bottom = 'auto';
+        }
+
+        function onMouseMove(event) {
+            if (!isDragging) return;
+            moveAt(event.pageX, event.pageY);
+        }
+
+        btn.onmousedown = (e) => {
+            isDragging = true;
+            document.addEventListener('mousemove', onMouseMove);
+        };
+
+        document.onmouseup = () => {
+            isDragging = false;
+            document.removeEventListener('mousemove', onMouseMove);
+        };
+
+        btn.ontouchstart = (e) => {
+            isDragging = true;
+            document.addEventListener('touchmove', (evt) => {
+                const touch = evt.touches[0];
+                moveAt(touch.pageX, touch.pageY);
+            });
+        };
+
+        btn.ontouchend = () => isDragging = false;
+
+        function renderPlayoffs() {
+            const container = document.getElementById('fixtures-grid');
+            PLAYOFF_MATCHES.forEach(match => {
+                const h = TEAMS_LIST.find(t => t.id === match.home), a = TEAMS_LIST.find(t => t.id === match.away);
+                const card = document.createElement('div');
+                card.className = "bg-[#15001a] border border-purple-950 rounded-xl p-6 flex items-center justify-between shadow-md";
+                card.innerHTML = `
+                    <div class="flex flex-col items-center gap-2 w-[40%]"><img src="${h.logo}" class="w-12 h-12 object-contain"><a href="${h.telegram}" class="text-xs font-bold truncate">${h.name}</a></div>
+                    <div class="flex flex-col items-center gap-1"><span class="text-[#00ff87] font-black text-[10px]">VS</span></div>
+                    <div class="flex flex-col items-center gap-2 w-[40%]"><img src="${a.logo}" class="w-12 h-12 object-contain"><a href="${a.telegram}" class="text-xs font-bold truncate">${a.name}</a></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        renderPlayoffs();
+    </script>
+</body>
+</html>
